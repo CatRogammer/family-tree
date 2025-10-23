@@ -1,0 +1,106 @@
+@startuml
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+class Marriage {
+  -spouse: Person
+  -marriageYear: int
+  -divorceYear: Integer
+  +getSpouse(): Person
+  +getMarriageYear(): int
+  +getDivorceYear(): Integer
+  +setDivorceYear(dy: Integer)
+}
+
+abstract class Person {
+  -id: String
+  -fullName: String
+  -gender: Gender
+  -birthYear: int
+  -deathYear: Integer
+  -marriages: List<Marriage>
+  -parents: Set<Person>
+  -children: List<Person>
+  +getId(): String
+  +getFullName(): String
+  +getGender(): Gender
+  +getBirthYear(): int
+  +getDeathYear(): Integer
+  +getChildren(): List<Person>
+  +getParents(): Set<Person>
+  +getMarriages(): List<Marriage>
+  +setFullName(name: String)
+  +setDeathYear(dy: Integer)
+  +isAlive(): boolean
+  +ageIn(year: int): int
+  +hasActiveMarriage(): boolean
+  +getCurrentSpouse(): Person
+  +summary(): String
+  +shortInfo(): String
+  <<Composite>>
+}
+
+note right of Person: Composite pattern:\nPerson as component (leaf or composite via children)
+
+class PersonBuilder {
+  -fullName: String
+  -gender: Gender
+  -birthYear: int
+  -deathYear: Integer
+  +fullName(n: String): PersonBuilder
+  +gender(g: Gender): PersonBuilder
+  +birthYear(y: int): PersonBuilder
+  +deathYear(y: Integer): PersonBuilder
+  +build(id: String): Person
+  <<Builder>>
+}
+
+note left of PersonBuilder: Builder pattern for Person construction
+
+abstract TraversalStrategy {
+  +traverseAndPrint(start: Person, maxGen: int, isAncestors: boolean)
+  <<Strategy>>
+}
+
+class RecursionTraversal {
+  -printRec(p: Person, rem: int, level: int, up: boolean)
+}
+
+class FlatTraversal {
+  -collect(start: Person, maxGen: int, isAncestors: boolean): Set<Person>
+}
+
+note bottom of TraversalStrategy: Strategy pattern for traversal/printing\n(Inheritance shown via subclasses)
+
+class FamilyTree {
+  -people: Map<String, Person>
+  -nextIdNum: int
+  -strategy: TraversalStrategy
+  +addPerson(fullName: String, gender: Gender, birthYear: int, deathYear: Integer): String
+  +addParentChild(parentId: String, childId: String)
+  +marry(idA: String, idB: String, year: int)
+  +printAncestors(id: String, gens: int)
+  +printDescendants(id: String, gens: int)
+  +printSiblings(id: String)
+  +show(id: String)
+}
+
+class Cli {
+  -tree: FamilyTree
+  +run()
+  -processCommand(line: String)
+}
+
+RecursionTraversal -up-|> TraversalStrategy
+FlatTraversal -up-|> TraversalStrategy
+Person "1" *-- "0..*" Marriage
+Person o-- "0..2" Person : parents
+Person o-- "0..*" Person : children
+FamilyTree *-- "0..*" Person
+FamilyTree --> TraversalStrategy
+Cli --> FamilyTree
+Person <-- PersonBuilder : builds
+@enduml
